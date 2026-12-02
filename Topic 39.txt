@@ -1,0 +1,110 @@
+What is an artifact in Jenkins?
+An artifact is a file generated during a build, such as a JAR, WAR, ZIP, report or log file.
+
+What is artifact archiving?
+Artifact archiving stores selected build-generated files in Jenkins so they can be accessed later.
+
+Workspace						Archived artifacts
+Working directory for a job		Files saved against a build
+Used during build execution		Available from build history
+Can contain temporary files		Only selected files are archived
+
+
+GitHub Integration
+
+Open GitHub.
+Sign in.
+Click New repository.
+Enter repository name: jenkins-github-lab.
+Select Public for this beginner lab.
+Click Create repository.
+Click Add file → Create new file.
+File name: index.html.
+Open Jenkins:
+http://localhost:8080
+Go to
+Manage Jenkins → Plugins → Installed plugins
+Check that these plugins are installed:
+- Git plugin
+- Git client plugin
+- GitHub plugin
+- GitHub Branch Source
+
+Click Configure.
+Find Source Code Management.
+Select Git.
+Open the Third job.
+Click Build Now.
+Open the latest build.
+Click Console Output.
+Open your GitHub repository.
+Open index.html.
+Click Edit.
+Change the heading:
+5. Commit the changes.
+6. Return to Jenkins.
+7. Click Build Now again.
+8. Open the latest Console Output.
+
+What is SCM?
+SCM stands for Source Code Management. Git is an SCM tool used to manage source code and its versions.
+
+What is the difference between Git and GitHub?
+- Git: Version control software.
+- GitHub: Online platform for hosting Git repositories.
+
+What is Poll SCM?
+Jenkins checks the configured Git repository periodically and starts a build when it detects new changes.
+
+What is a webhook?
+A webhook allows GitHub to send an event notification to Jenkins when someone pushes code.
+
+Why do we need credentials?
+Credentials allow Jenkins to authenticate when accessing private repositories.
+
+What is Build periodically?
+It tells Jenkins to run a job at a scheduled time, even if nobody has changed the GitHub repository.
+
+
+1. Poll SCM
+1. Open your GitHub repository.
+2. Open index.html.
+3. Click Edit.
+4. Modify the application content.
+5. Click Commit changes.
+6. Enter a commit message.
+7. Confirm Commit changes.
+8. Open Jenkins → Third.
+9. Wait approximately 2–4 minutes.
+10. Check Build History and Console Output.
+Cron expression: H/2 * * * *
+
+Expected trigger: Started by an SCM change.
+2. Build periodically
+1. Open Jenkins → Third → Configure.
+2. Enable Build periodically.
+3. Set the schedule.
+4. Save the configuration.
+5. Do not make any changes to GitHub.
+6. Wait approximately 5–7 minutes.
+7. Open Jenkins → Build History.
+8. Check Console Output.
+Cron expression: H/5 * * * *
+
+Expected trigger: Started by timer.
+
+Note: You do not need to upload or update any GitHub file for this trigger.
+3. GitHub Webhook
+1. Make sure ngrok is running.
+2. Open your GitHub repository.
+3. Open index.html.
+4. Click Edit.
+5. Modify the application content.
+6. Click Commit changes.
+7. Enter a commit message.
+8. Confirm Commit changes.
+9. Open Jenkins → Third.
+10. Check Build History.
+11. Open the automatically triggered build.
+12. Verify the Console Output.
+Expected trigger: Started by GitHub push.
