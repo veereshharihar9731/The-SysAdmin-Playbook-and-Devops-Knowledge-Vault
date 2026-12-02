@@ -1,0 +1,309 @@
+Jenkins Pipeline
+A Jenkins Pipeline is a collection of automated steps used to build, test and deploy an application.
+
+Steps :
+
+Developer uploads code to GitHub.
+Jenkins receives a webhook.
+Jenkins downloads the source code.
+Jenkins builds the application.
+Jenkins tests the application.
+Jenkins deploys the application.
+Jenkins sends a notification.
+
+Freestyle Job									Pipeline
+Configured mainly through Jenkins UI			Defined using Pipeline scripts
+Suitable for simple jobs						Suitable for complex CI/CD workflows
+Configuration is stored in Jenkins				Pipeline can be stored in GitHub
+Difficult to manage complex workflows			Easier to manage multi-stage workflows
+
+Concepts:
+Pipeline: Automates the CI/CD process.
+Stage: A logical section of a Pipeline.
+Steps: Individual actions performed inside a stage.
+Agent: Specifies where Jenkins executes the Pipeline.
+Declarative Pipeline: A structured way to write Jenkins Pipelines.
+
+What is a Jenkins Agent?
+
+A Jenkins Agent is a machine that executes jobs assigned by the Jenkins Controller.
+- Controller: Manages Jenkins, schedules jobs and distributes work.
+- Agent: Executes build and deployment tasks.
+- Executor: A slot that allows an agent to run a job.
+
+
+What are Environment Variables
+Environment variables are predefined or user-defined values that Jenkins makes available while a Pipeline is running.
+
+Variable			Meaning						Example
+BUILD_NUMBER		Current build number		10
+JOB_NAME			Jenkins job name			My-First-Pipeline
+BUILD_ID			Build identifier			10
+WORKSPACE			Job workspace location		/var/jenkins_home/workspace/My-First-Pipeline
+BUILD_URL			URL of the current build	Jenkins build URL
+JENKINS_URL			Jenkins server URL			http://localhost:8080/
+
+
+What is an environment variable in Jenkins
+An environment variable stores information that Jenkins makes available during Pipeline execution, such as build number, job name and workspace location.
+
+How do you access Jenkins environment variables in a Jenkinsfile
+Using env.VARIABLE_NAME.
+
+What is WORKSPACE
+It is the directory where Jenkins checks out source code and performs build-related operations for a job.
+
+Parameters in Jenkins
+Environment variables provide information about the running build. Parameters allow users to provide input before starting a build.
+
+
+try/catch error handling
+try/catch catches an error and lets you decide what to do.
+catchError catches an error and lets the pipeline continue, while also allowing Jenkins to mark the build or stage as failed or unstable.
+
+catchError
+In production, sometimes we want Jenkins to continue to the next stage even when a particular stage fails, but still record that failure.
+
+
+post conditions
+post is used to execute actions after a pipeline finishes.
+
+# Jenkins Pipeline Script – Learning Notes
+
+## 1. What is Jenkins Pipeline?
+
+Jenkins Pipeline is a set of automated steps used to build, test, and deploy applications.
+
+**Purpose:**
+- Automate application builds.
+- Run tests automatically.
+- Manage CI/CD workflows.
+- Deploy applications to different environments.
+
+## 2. Declarative Pipeline Structure
+
+A Declarative Pipeline uses a predefined structure.
+
+Main components:
+
+- `pipeline {}` – Root block of the pipeline.
+- `agent any` – Runs the pipeline on any available agent.
+- `stages {}` – Contains all pipeline stages.
+- `stage('Name') {}` – Defines an individual stage.
+- `steps {}` – Contains commands to execute.
+- `echo` – Prints messages in Console Output.
+- `sh` – Executes Linux shell commands.
+
+## 3. Environment Variables
+
+Environment variables provide information about the Jenkins job and build.
+
+| Variable | Purpose |
+|---|---|
+| `env.JOB_NAME` | Jenkins job name |
+| `env.BUILD_NUMBER` | Current build number |
+| `env.WORKSPACE` | Workspace directory |
+| `env.BUILD_ID` | Unique build ID |
+| `env.BUILD_URL` | Build URL |
+| `env.JENKINS_URL` | Jenkins URL |
+
+**Practical:** Printed job name, build number and workspace in Console Output.
+
+## 4. Jenkins Parameters
+
+Parameters allow users to provide input before starting a build.
+
+### A. Choice Parameter
+Used to select an option from a dropdown.
+
+Example: Development, Testing, Production.
+
+Access using: `params.ENVIRONMENT`
+
+### B. String Parameter
+Used to enter custom text.
+
+Example: Application version – 2.5.
+
+Access using: `params.APP_VERSION`
+
+### C. Boolean Parameter
+Used to enable or disable an option through a checkbox.
+
+Example: Enable Security Scan.
+
+Access using: `params.RUN_SECURITY_SCAN`
+
+- True = Enabled
+- False = Disabled
+
+**Practical:** Tested all three parameter types using Build with Parameters.
+
+## 5. Conditional Statements
+
+### A. when Condition
+
+Used to decide whether an entire stage should execute.
+
+Example use case: Execute the Deploy stage only when the branch is main.
+
+### B. if/else Condition
+
+Used to execute different actions depending on a condition.
+
+Example:
+- Development → Development actions.
+- Testing → Testing actions.
+- Production → Production actions.
+
+In Declarative Pipeline, use `script {}` for Groovy if/else logic inside steps.
+
+### Difference
+
+- `when` controls whether a stage executes.
+- `if/else` controls which action executes inside the logic.
+
+## 6. Conditional Execution Using Boolean Parameters
+
+A Boolean parameter can control whether an optional activity runs.
+
+Example: Security Scan.
+
+- If `RUN_SECURITY_SCAN` is true, execute the scan.
+- If false, skip the scan.
+
+**Practical:** Tested both checkbox states successfully.
+
+## 7. Error Handling
+
+Error handling helps Jenkins manage failures during pipeline execution.
+
+### A. Normal Pipeline Failure
+
+If a stage fails, Jenkins normally skips subsequent stages and marks the build as FAILURE.
+
+### B. try/catch
+
+Used to catch errors and handle them without immediately stopping the pipeline.
+
+- `try` – Executes the operation.
+- `catch` – Handles the error.
+
+**Practical:** Deliberately generated an error using exit 1, caught it, and continued to the next stage.
+
+### C. catchError
+
+Used to catch errors and continue pipeline execution while controlling the build and stage results.
+
+Important options:
+
+- `buildResult` – Controls the overall build result.
+- `stageResult` – Controls the individual stage result.
+
+Example:
+- Test stage fails.
+- Overall build becomes UNSTABLE.
+- Report stage continues.
+
+**Practical:** Tested catchError successfully.
+
+## 8. Post Conditions
+
+The `post {}` section executes actions after pipeline completion.
+
+| Condition | Purpose |
+|---|---|
+| success | Executes when build succeeds |
+| failure | Executes when build fails |
+| always | Executes regardless of result |
+| unstable | Executes when build is unstable |
+| aborted | Executes when build is aborted |
+
+**Practical tests:**
+- SUCCESS – Verified.
+- FAILURE – Verified.
+- UNSTABLE – Verified.
+- ALWAYS – Verified.
+
+## 9. Jenkins Build Results
+
+| Result | Meaning |
+|---|---|
+| SUCCESS | All required steps completed successfully |
+| FAILURE | A pipeline step failed without being handled |
+| UNSTABLE | Build completed with an unstable result |
+| ABORTED | Build was manually or programmatically stopped |
+
+## 10. GitHub Integration with Jenkins Pipeline
+
+We configured Jenkins to retrieve the Jenkinsfile from GitHub.
+
+Repository:
+https://github.com/veereshharihar9731/jenkins-github-lab
+
+File:
+`Jenkinsfile`
+
+Jenkins configuration:
+1. Open My-First-Pipeline.
+2. Select Configure.
+3. Choose Pipeline script from SCM.
+4. Select Git.
+5. Enter the GitHub repository URL.
+6. Select branch `*/main`.
+7. Set Script Path to `Jenkinsfile`.
+8. Save and build.
+
+Whenever the Jenkinsfile is updated and committed to GitHub, Jenkins retrieves the latest version during the next build.
+
+## 11. Practical Work Completed
+
+- Created a Jenkins Pipeline job.
+- Executed Checkout, Build, Test and Report stages.
+- Connected Jenkins Pipeline to GitHub.
+- Retrieved Jenkinsfile from GitHub.
+- Printed Jenkins environment variables.
+- Implemented choice, string and Boolean parameters.
+- Implemented if/else and when conditions.
+- Controlled security scanning through a Boolean parameter.
+- Practised try/catch error handling.
+- Practised catchError.
+- Tested success, failure, unstable and always post conditions.
+- Generated and archived build reports.
+
+## 12. Important Interview Questions
+
+1. What is Jenkins Pipeline?
+2. What is the difference between Declarative and Scripted Pipeline?
+3. What is an agent in Jenkins?
+4. What is the purpose of stages and steps?
+5. What is a Jenkinsfile?
+6. What is the difference between `env` and `params`?
+7. What are Jenkins parameters?
+8. What is the difference between `when` and `if/else`?
+9. What is the purpose of try/catch?
+10. What is the difference between try/catch and catchError?
+11. What is the purpose of post conditions?
+12. What happens when a pipeline stage fails?
+13. What is the difference between SUCCESS, FAILURE and UNSTABLE?
+14. How do you integrate Jenkins Pipeline with GitHub?
+
+## 13. Next Learning Topic
+
+**Jenkins Agents**
+
+Topics to cover:
+- What is a Jenkins Agent?
+- Controller vs Agent.
+- Built-in Node.
+- Agent configuration.
+- SSH-based agents.
+- Labels and executors.
+- Running pipeline jobs on different agents.
+- Distributed builds.
+- Agent troubleshooting.
+
+Learning status: Jenkins Pipeline Script – Core Concepts Completed.
+
+
+https://github.com/veereshharihar9731/jenkins-github-lab/blob/main/Jenkinsfile
