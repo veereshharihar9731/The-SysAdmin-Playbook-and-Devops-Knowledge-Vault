@@ -288,22 +288,4 @@ Whenever the Jenkinsfile is updated and committed to GitHub, Jenkins retrieves t
 13. What is the difference between SUCCESS, FAILURE and UNSTABLE?
 14. How do you integrate Jenkins Pipeline with GitHub?
 
-## 13. Next Learning Topic
-
-**Jenkins Agents**
-
-Topics to cover:
-- What is a Jenkins Agent?
-- Controller vs Agent.
-- Built-in Node.
-- Agent configuration.
-- SSH-based agents.
-- Labels and executors.
-- Running pipeline jobs on different agents.
-- Distributed builds.
-- Agent troubleshooting.
-
-Learning status: Jenkins Pipeline Script – Core Concepts Completed.
-
-
 https://github.com/veereshharihar9731/jenkins-github-lab/blob/main/Jenkinsfile
