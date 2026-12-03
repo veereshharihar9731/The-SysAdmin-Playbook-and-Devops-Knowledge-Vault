@@ -1,0 +1,49 @@
+What is a Jenkins Agent
+A Jenkins Agent is a machine that executes the tasks assigned by Jenkins.
+
+Jenkins Controller				Jenkins Agent
+Manages Jenkins					Executes assigned tasks
+Schedules builds				Runs builds
+Manages configurations			Runs shell commands
+Stores job configuration		Provides workspace for jobs
+Assigns work to agents			Reports results to controller
+
+Types of Nodes
+Built-in Node: The controller's own execution node.
+Permanent Agent: A separately configured machine that connects to the controller.
+Cloud/Dynamic Agent: Created when needed and removed when no longer required.
+
+
+
+Jenkins Controller: Central component that manages jobs, scheduling, configuration and agents.
+Jenkins Agent: A machine or container that executes jobs assigned by the controller.
+Executor: A slot that allows an agent to execute one build at a time.
+Node: A machine or environment connected to Jenkins that can execute jobs.
+Label: A name used to select a particular agent.
+Inbound Agent: An agent that initiates a connection to the Jenkins controller.
+
+Why do we use Jenkins agents instead of running every job on the controller
+We use agents to distribute workloads, improve performance, support parallel builds, and isolate build environments from the controller.
+
+What is parallel execution
+Running multiple Pipeline stages simultaneously to reduce overall build time.
+
+What is agent none
+It tells Jenkins not to allocate an executor for the entire Pipeline. Individual stages can select their own agents.
+
+Can Jenkins execute parallel stages on different agents
+Yes. We used the parallel directive with separate agent labels.
+
+What is the advantage?
+- Faster builds.
+- Better resource utilization.
+- Independent build and testing environments.
+- Support for CI/CD workloads.
+
+How do you prevent Jenkins Pipeline stages from waiting indefinitely for an unavailable agent
+We can use the Declarative Pipeline timeout option to set a maximum execution time. If the agent remains unavailable beyond that limit, Jenkins interrupts the stage.
+
+What is the difference between catchError and try-catch in Jenkins Pipeline
+- try-catch: Groovy exception handling. You decide what to do when an exception occurs.
+- catchError: Jenkins Pipeline step that catches errors and lets you explicitly set the stage and overall build results.
+
