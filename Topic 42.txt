@@ -1,0 +1,34 @@
+Deployment flow
+
+1. Checkout – downloads source code from GitHub.
+2. Build – prepares the application.
+3. Test – checks the application.
+4. Archive – stores the build report.
+5. Deploy – copies the application to a deployment server.
+
+Deployment target
+It's the server or machine where Jenkins places the application files after building them.
+
+
+Build: The process of preparing application source code into a deployable package or artifact.
+Deploy: The process of transferring and installing that build artifact onto a target server or environment so users or other systems can access it.
+
+What is an artifact
+A Build Artifact is a file or collection of files produced during the build process that can be stored and used later.
+
+What is a Build Artifact in Jenkins?
+A: A build artifact is a file generated during the build process, such as a JAR, WAR, ZIP or report file. Jenkins can archive these artifacts so they can be downloaded, retained or used in later deployment stages.
+
+We archive the build artifact so that we can reuse the same tested application during deployment instead of building it again. This saves time and resources and ensures consistency across environments such as Development, Testing and Production.
+
+Using the same build artifact across Development, Testing and Production ensures consistency. It avoids differences caused by rebuilding the application in different environments and helps us identify whether a problem is related to the application or the environment.
+
+What is archiveArtifacts
+archiveArtifacts stores files permanently against a particular Jenkins build (subject to Jenkins retention and storage settings).
+
+What is stash
+stash temporarily saves files so that another stage or agent in the same Pipeline run can use them.
+
+
+stash/unstash: Temporarily transfers files between stages or agents within the same Jenkins Pipeline run.
+archiveArtifacts: Stores build output as artifacts associated with a Jenkins build, so they can be accessed or downloaded later (subject to Jenkins retention settings).

@@ -1,0 +1,638 @@
+STEPS : 
+Push a change to GitHub and trigger Jenkins automatically.
+Build and test the application on separate Jenkins agents.
+Create and archive a build artifact.
+Deploy the same tested artifact to a web server.
+Access the deployed website using a browser URL.
+Make another GitHub change and see the updated website.
+
+
+# JENKINS CI/CD END-TO-END PROJECT
+## From Docker Setup to Automatic Website Deployment
+
+### 1. PROJECT OBJECTIVE
+
+To build an end-to-end CI/CD pipeline using Docker, Jenkins, GitHub and Nginx.
+
+Whenever a developer pushes code to GitHub:
+- GitHub sends a webhook notification.
+- Jenkins automatically starts the pipeline.
+- Build-Agent builds the application.
+- Test-Agent tests the application.
+- Jenkins archives the build artifacts.
+- Deploy-Agent deploys the application to Nginx.
+- The updated website becomes accessible in the browser.
+
+### 2. TECHNOLOGIES USED
+
+1. Docker Desktop
+2. Jenkins
+3. Git and GitHub
+4. Jenkins Pipeline (Groovy)
+5. Nginx
+6. ngrok
+7. HTML
+
+### 3. DOCKER INFRASTRUCTURE SETUP
+
+Step 1: Install Docker Desktop on Windows.
+
+Step 2: Create Docker network:
+- jenkins-cicd-network
+
+Step 3: Create Docker volumes:
+- cicd-jenkins-home
+- cicd-website-data
+
+Step 4: Create Jenkins Controller:
+- Container: cicd-jenkins-controller
+- Image: jenkins/jenkins:lts-jdk21
+- Jenkins UI: http://localhost:8081
+
+Step 5: Create Build-Agent:
+- Container: cicd-build-agent
+- Jenkins node: Build-Agent
+- Label: build-agent
+
+Step 6: Create Test-Agent:
+- Container: cicd-test-agent
+- Jenkins node: Test-Agent
+- Label: test-agent
+
+Step 7: Create Nginx server:
+- Container: cicd-nginx-server
+- Image: nginx:alpine
+- Host port: 8082
+- Container port: 80
+- Website volume: cicd-website-data
+
+### 4. JENKINS AGENT CONFIGURATION
+
+Created three permanent Jenkins agents.
+
+1. Build-Agent
+   - Label: build-agent
+   - Responsibility: Build application.
+
+2. Test-Agent
+   - Label: test-agent
+   - Responsibility: Test application.
+
+3. Deploy-Agent
+   - Label: deploy-agent
+   - Responsibility: Deploy application to Nginx.
+
+Common configuration:
+- Number of executors: 1
+- Remote root directory: /home/jenkins/agent
+- Launch method: Launch agent by connecting to controller.
+- Connection: WebSocket.
+
+Deploy-Agent also shares the Nginx website volume:
+- cicd-website-data:/usr/share/nginx/html
+
+### 5. APPLICATION AND GITHUB SETUP
+
+Step 1: Create local project folder:
+
+C:\Jenkins-CICD-Project
+
+Step 2: Create application directory:
+
+application
+
+Step 3: Create application file:
+
+application/index.html
+
+Step 4: Initialize Git repository.
+
+Step 5: Create GitHub repository:
+
+https://github.com/veereshharihar9731/jenkins-cicd-end-to-end-project
+
+Step 6: Connect local project to GitHub.
+
+Step 7: Push application source code to main branch.
+
+### 6. JENKINS PIPELINE CONFIGURATION
+
+Create Jenkins pipeline job:
+
+Middleware-CICD-Pipeline
+
+Configure:
+- Definition: Pipeline script from SCM
+- SCM: Git
+- Repository: GitHub project URL
+- Branch: */main
+- Script path: Jenkinsfile
+
+### 7. JENKINS PIPELINE STAGES
+
+STAGE 1: CHECKOUT
+- Runs on Build-Agent.
+- Retrieves source code from GitHub.
+- Checks whether application/index.html exists.
+
+STAGE 2: BUILD
+- Runs on Build-Agent.
+- Creates dist directory.
+- Copies index.html into dist.
+- Creates build-info.txt.
+- Uses stash to transfer build output.
+- Uses archiveArtifacts to preserve build files.
+
+STAGE 3: TEST
+- Runs on Test-Agent.
+- Uses unstash to receive build output.
+- Checks whether files exist.
+- Checks whether files are non-empty.
+- Uses grep to verify application content.
+
+STAGE 4: ARCHIVE
+- Jenkins archives build artifacts.
+- Records fingerprints.
+- Allows retrieval of files from Jenkins build history.
+
+Note: In this project, archiveArtifacts is executed inside the Build stage.
+
+STAGE 5: DEPLOY
+- Runs on Deploy-Agent.
+- Uses unstash to receive tested files.
+- Copies files into:
+/usr/share/nginx/html/
+- Nginx serves the updated website.
+
+### 8. IMPORTANT JENKINS CONCEPTS
+
+1. stash:
+   Temporarily stores files for transferring between pipeline stages or agents.
+
+2. unstash:
+   Retrieves files previously stored using stash.
+
+3. archiveArtifacts:
+   Stores build output with the Jenkins build record.
+
+4. Fingerprinting:
+   Helps track artifacts across Jenkins builds and jobs.
+
+5. Agent labels:
+   Specify which Jenkins agent should execute a pipeline stage.
+
+6. Jenkinsfile:
+   Defines pipeline stages and automation steps using Groovy-based Declarative Pipeline syntax.
+
+### 9. NGINX DEPLOYMENT
+
+Step 1: Create Nginx Docker container.
+
+Step 2: Map port 8082 on Windows to port 80 inside Nginx.
+
+Step 3: Mount cicd-website-data volume into Nginx.
+
+Step 4: Mount the same volume into Deploy-Agent.
+
+Step 5: Fix shared-volume permissions so Jenkins can write deployment files.
+
+Step 6: Add Deploy stage to Jenkinsfile.
+
+Step 7: Execute pipeline and verify deployment.
+
+### 10. GITHUB WEBHOOK CONFIGURATION
+
+Objective: Automatically trigger Jenkins whenever code is pushed to GitHub.
+
+Step 1: Enable Jenkins Build Trigger:
+
+GitHub hook trigger for GITScm polling.
+
+Step 2: Install and configure ngrok.
+
+Step 3: Start public tunnel:
+
+ngrok http 8081
+
+Step 4: Copy the HTTPS forwarding URL.
+
+Step 5: Open GitHub repository:
+Settings → Webhooks → Add webhook.
+
+Step 6: Configure:
+- Payload URL: NGROK-URL/github-webhook/
+- Content type: application/json
+- Events: Just the push event
+- Active: Enabled
+
+Step 7: Verify webhook delivery.
+
+Expected HTTP response: 200.
+
+Step 8: Update application code and push to GitHub.
+
+Step 9: Verify Jenkins automatically starts a new pipeline without clicking Build Now.
+
+### 11. FINAL PROJECT URLS
+
+Jenkins Dashboard:
+http://localhost:8081
+
+Deployed Website:
+http://localhost:8082
+
+GitHub Repository:
+https://github.com/veereshharihar9731/jenkins-cicd-end-to-end-project
+
+### 12. FINAL PROJECT WORKFLOW
+
+Developer
+    |
+    v
+Git Push to GitHub
+    |
+    v
+GitHub Webhook
+    |
+    v
+Jenkins Controller
+    |
+    v
+Build-Agent
+    |
+    v
+Build Application
+    |
+    v
+Archive Build Artifacts
+    |
+    v
+Test-Agent
+    |
+    v
+Test Application
+    |
+    v
+Deploy-Agent
+    |
+    v
+Copy Files to Nginx
+    |
+    v
+Nginx Web Server
+    |
+    v
+Browser - http://localhost:8082
+
+### 13. INTERVIEW TOPICS PRACTISED
+
+1. What is CI/CD?
+2. Jenkins Controller vs Jenkins Agent.
+3. Declarative Pipeline.
+4. Jenkinsfile.
+5. GitHub integration.
+6. GitHub Webhooks.
+7. Docker images and containers.
+8. Docker volumes and networks.
+9. Build, Test and Deploy stages.
+10. Stash vs Unstash.
+11. Archive Artifacts vs Stash.
+12. Agent labels.
+13. Nginx web server.
+14. Automated deployment.
+15. CI/CD troubleshooting.
+
+### 14. PROJECT COMPLETION
+
+Successfully implemented an end-to-end Jenkins CI/CD pipeline using Docker, GitHub, Jenkins and Nginx.
+
+The pipeline supports:
+- Automated source-code checkout.
+- Application build.
+- Automated testing.
+- Artifact archiving.
+- Multi-agent execution.
+- Automated deployment.
+- GitHub webhook-based triggering.
+- Browser-based application verification.
+
+FINAL RESULT:
+
+GitHub Push → Jenkins Automatic Build → Test → Archive → Deploy → Nginx → Browser
+
+Project Status: COMPLETED
+
+
+
+# Jenkins CI/CD End-to-End Project
+
+**Automated Application Build, Testing and Deployment Using Docker, Jenkins, GitHub and Nginx**
+
+## 1. Project Overview
+
+This project demonstrates an end-to-end Continuous Integration and Continuous Deployment (CI/CD) pipeline.
+
+Whenever a developer pushes a code change to GitHub, a webhook notifies Jenkins. Jenkins automatically checks out the source code, builds the application, tests the build output on a separate agent, archives the artifacts and deploys the tested artifact to an Nginx web server.
+
+The deployed website can then be accessed through a browser.
+
+## 2. Project Objectives
+
+- Automate application builds using Jenkins.
+- Integrate Jenkins with GitHub.
+- Trigger pipelines automatically using GitHub webhooks.
+- Execute build, test and deployment stages on separate Jenkins agents.
+- Transfer build output between agents using stash and unstash.
+- Archive build artifacts in Jenkins.
+- Deploy the tested build output to an Nginx web server.
+- Verify application deployment through a browser.
+
+## 3. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Docker Desktop | Runs Jenkins, agents and Nginx containers |
+| Jenkins | CI/CD automation |
+| Git | Source code version control |
+| GitHub | Remote source code repository |
+| Jenkins Pipeline | Defines automation stages |
+| Nginx | Hosts the deployed website |
+| ngrok | Exposes local Jenkins for GitHub webhook delivery |
+| HTML | Application source code |
+
+## 4. Project Architecture
+
+```text
+Developer
+    |
+    v
+Git Push
+    |
+    v
+GitHub Repository
+    |
+    v
+GitHub Webhook
+    |
+    v
+Jenkins Controller
+    |
+    v
+Build-Agent
+    |
+    v
+Build Application
+    |
+    v
+Archive Build Artifacts
+    |
+    v
+Test-Agent
+    |
+    v
+Test Build Output
+    |
+    v
+Deploy-Agent
+    |
+    v
+Nginx Web Server
+    |
+    v
+Browser
+```
+
+## 5. Docker Infrastructure
+
+### Docker Network
+
+Network name: `jenkins-cicd-network`
+
+This network allows Jenkins, its agents and Nginx to communicate with each other.
+
+### Docker Volumes
+
+| Volume | Purpose |
+|---|---|
+| `cicd-jenkins-home` | Persists Jenkins configuration and data |
+| `cicd-website-data` | Stores deployed website files |
+
+### Docker Containers
+
+| Container | Image | Purpose |
+|---|---|---|
+| `cicd-jenkins-controller` | `jenkins/jenkins:lts-jdk21` | Jenkins controller |
+| `cicd-build-agent` | `jenkins/inbound-agent:latest` | Builds application |
+| `cicd-test-agent` | `jenkins/inbound-agent:latest` | Tests application |
+| `cicd-deploy-agent` | `jenkins/inbound-agent:latest` | Deploys application |
+| `cicd-nginx-server` | `nginx:alpine` | Hosts website |
+
+### Port Mapping
+
+| Service | Host Port | Container Port |
+|---|---:|---:|
+| Jenkins | 8081 | 8080 |
+| Nginx | 8082 | 80 |
+
+## 6. Jenkins Agent Configuration
+
+Three separate Jenkins agents are configured.
+
+### Build-Agent
+- Label: `build-agent`
+- Responsibility: Source checkout and application build.
+
+### Test-Agent
+- Label: `test-agent`
+- Responsibility: Validate the generated build output.
+
+### Deploy-Agent
+- Label: `deploy-agent`
+- Responsibility: Deploy the tested files to Nginx.
+
+All agents use WebSocket connections to connect to the Jenkins controller.
+
+The Deploy-Agent shares the Docker volume `cicd-website-data` with Nginx. This allows files deployed by the agent to be served by Nginx.
+
+## 7. Application Structure
+
+```text
+jenkins-cicd-end-to-end-project/
+│
+├── application/
+│   └── index.html
+│
+├── Jenkinsfile
+│
+├── README.md
+│
+└── .gitignore
+```
+
+The `index.html` file contains a Middleware Operations Dashboard used to verify successful deployment.
+
+## 8. Jenkins Pipeline Configuration
+
+Jenkins job name:
+
+`Middleware-CICD-Pipeline`
+
+Configuration:
+
+- Definition: Pipeline script from SCM
+- SCM: Git
+- Repository: GitHub repository
+- Branch: `*/main`
+- Script path: `Jenkinsfile`
+
+### Pipeline Stages
+
+**Stage 1: Checkout**
+- Executes on Build-Agent.
+- Retrieves source code from GitHub.
+- Checks whether `application/index.html` exists.
+
+**Stage 2: Build**
+- Executes on Build-Agent.
+- Creates the `dist` directory.
+- Copies the application HTML file into `dist`.
+- Generates `build-info.txt`.
+- Uses `stash` to transfer build output.
+- Uses `archiveArtifacts` to preserve build files in Jenkins.
+
+**Stage 3: Test**
+- Executes on Test-Agent.
+- Uses `unstash` to retrieve build output.
+- Checks that the generated files exist and are not empty.
+- Verifies application content using `grep`.
+- Fails the pipeline if a test does not pass.
+
+**Stage 4: Archive**
+- Artifact archiving is performed inside the Build stage in this implementation.
+- Jenkins stores the generated files with the build record.
+- Fingerprinting is enabled to help track artifacts.
+
+**Stage 5: Deploy**
+- Executes on Deploy-Agent.
+- Uses `unstash` to retrieve the build output.
+- Copies the tested files to:
+
+`/usr/share/nginx/html/`
+
+- Nginx serves the deployed website.
+
+**Important:** The deployment stage uses the same build output that was tested. The application is not rebuilt during deployment.
+
+## 9. Important Jenkins Concepts
+
+| Concept | Explanation |
+|---|---|
+| Jenkins Controller | Manages jobs, pipelines and agents |
+| Jenkins Agent | Executes pipeline tasks |
+| Jenkinsfile | Defines pipeline stages and steps |
+| Agent Label | Selects the agent for execution |
+| stash | Temporarily stores files for pipeline transfer |
+| unstash | Retrieves previously stashed files |
+| archiveArtifacts | Preserves build files with a Jenkins build |
+| Fingerprinting | Helps track artifact usage |
+| Pipeline | Automates the complete CI/CD process |
+
+## 10. GitHub Webhook Configuration
+
+A GitHub webhook triggers Jenkins whenever code is pushed to the repository.
+
+Configuration:
+
+1. Enable `GitHub hook trigger for GITScm polling` in the Jenkins job.
+2. Start an ngrok tunnel pointing to local Jenkins port 8081.
+3. Copy the HTTPS forwarding URL.
+4. Open GitHub repository Settings.
+5. Select Webhooks and add a webhook.
+6. Configure the payload URL:
+
+`https://YOUR-NGROK-URL/github-webhook/`
+
+7. Set content type to `application/json`.
+8. Select `Just the push event`.
+9. Enable the webhook.
+10. Verify delivery in GitHub webhook Recent Deliveries.
+
+Expected successful HTTP response: `200`.
+
+A successful webhook delivery confirms that Jenkins received the notification. Also verify that a new pipeline build starts automatically.
+
+**Note:** The ngrok URL may change when the tunnel restarts. Keep the ngrok process running while testing webhook delivery.
+
+## 11. Deployment Verification
+
+Jenkins Dashboard:
+
+`http://localhost:8081`
+
+Deployed Website:
+
+`http://localhost:8082`
+
+GitHub Repository:
+
+`https://github.com/veereshharihar9731/jenkins-cicd-end-to-end-project`
+
+After a successful pipeline execution:
+
+1. Open Jenkins Build History.
+2. Confirm that the pipeline completed successfully.
+3. Open the deployed website in a browser.
+4. Update the HTML content locally.
+5. Commit and push the change to GitHub.
+6. Confirm that Jenkins starts another build automatically.
+7. Refresh the browser and verify the updated website.
+
+## 12. Troubleshooting
+
+| Problem | Possible area to check |
+|---|---|
+| Jenkins agent offline | Agent secret, container status and WebSocket connection |
+| Pipeline stuck in queue | Agent label and executor availability |
+| `unstash` failure | Stash name and build stage |
+| Deployment permission denied | Shared Docker volume permissions |
+| Nginx shows old content | Deployment status and browser cache |
+| Webhook returns 403 | Verify the `/github-webhook/` endpoint |
+| Webhook returns 200 but no build | Jenkins job trigger configuration and GitHub push event |
+| Website unavailable | Nginx container and port mapping |
+
+## 13. Security Considerations
+
+- Never commit Jenkins passwords or agent secrets.
+- Never commit GitHub personal access tokens.
+- Do not store credentials directly in the Jenkinsfile.
+- Use Jenkins Credentials for sensitive values when required.
+- Keep `.gitignore` configured to exclude local secrets and temporary files.
+- Use secure authentication and access controls for production deployments.
+- Use HTTPS and appropriate access restrictions for production services.
+
+This project uses ngrok as a learning-lab method to expose a local Jenkins instance for webhook delivery. Production environments should use an appropriately secured, stable endpoint.
+
+## 14. Skills Demonstrated
+
+- Docker container management
+- Docker networking and volumes
+- Jenkins controller and agent configuration
+- Declarative Jenkins Pipeline
+- Git and GitHub integration
+- GitHub webhook configuration
+- Multi-agent pipeline execution
+- Application build and testing
+- Artifact archiving and fingerprinting
+- Nginx deployment
+- CI/CD troubleshooting
+- Automated application deployment
+
+## 15. Final Result
+
+Successfully implemented an end-to-end CI/CD pipeline using Docker, Jenkins, GitHub and Nginx.
+
+The project demonstrates automated source checkout, application build, testing, artifact archiving, multi-agent execution, deployment and browser-based verification.
+
+**Final Workflow:**
+
+`GitHub Push → Webhook → Jenkins → Build → Test → Archive → Deploy → Nginx → Browser`
