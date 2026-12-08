@@ -1,0 +1,230 @@
+Why Terraform
+Terraform is an Infrastructure as Code (IaC) tool.
+
+Terraform will teach you how to create and manage that infrastructure using code
+
+Step	Command				Purpose
+1		terraform init		Initialize Terraform
+2		terraform plan		Preview proposed changes
+3		terraform apply		Create or update infrastructure
+4		terraform destroy	Delete managed infrastructure
+
+What is Infrastructure as Code
+Infrastructure as Code is a method of managing and provisioning infrastructure using configuration files instead of manually creating resources through a cloud console.
+
+What is the purpose of the PATH environment variable
+PATH is a Windows environment variable that tells the operating system where to search for executable files. It allows us to run commands from any directory without specifying the complete executable path.
+
+What is a Provider
+A Terraform Provider is a plugin that allows Terraform to communicate with an external platform such as AWS, Azure, Google Cloud or Kubernetes.
+
+What does terraform init do?
+Think of it like setting up a new Jenkins project before running a pipeline.
+
+Terraform initialization:
+1. Reads your Terraform configuration.
+2. Identifies the required providers.
+3. Downloads the AWS Provider plugin.
+4. Creates a .terraform directory.
+5. Creates a dependency lock file named .terraform.lock.hcl.
+
+What is the purpose of terraform init
+terraform init initializes a Terraform working directory, downloads the required provider plugins, prepares the backend and creates the dependency lock file.
+
+Terraform fmt
+
+fmt means formatting.
+It automatically formats Terraform configuration files into the standard style.
+
+What does terraform plan do?
+Imagine your manager asks you to create an AWS Security Group.
+
+Before creating it, you want to know:
+- What resources will be created?
+- What settings will be configured?
+- What changes will Terraform make?
+
+
+What is Terraform State?
+Terraform State is a record of the infrastructure Terraform manages.
+
+Think of it like a database or register that keeps track of resources created through Terraform.
+
+For example, Terraform remembers:
+- Security Group name.
+- Security Group ID.
+- AWS region.
+- Resource configuration.
+- Relationship between your Terraform code and AWS resources.
+
+What is the difference between terraform show and terraform state list?
+- terraform state list: Displays the addresses of resources managed by Terraform.
+- terraform show: Displays detailed information about the resources recorded in Terraform state.
+
+Command						Purpose
+terraform init				Initialize Terraform and download providers
+terraform fmt				Format Terraform configuration
+terraform validate			Check configuration syntax and validity
+terraform plan				Preview infrastructure changes
+terraform apply				Create or update infrastructure
+terraform show				Display detailed state information
+terraform state list		List resources tracked by Terraform
+terraform plan -destroy		Preview resource deletion
+terraform destroy			Delete managed resources
+
+
+*********************************************************************************************************
+
+
+PS C:\Users\Nithin N> Terraform --version
+Terraform v1.17.3
+on windows_amd64
+
+PS C:\Users\Nithin N> aws --version
+aws-cli/2.43.4 Python/3.14.10 Windows/11 exe/AMD64
+PS C:\Users\Nithin N> aws configure list
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : <not set>                : None             : None
+access_key : <not set>                : None             : None
+secret_key : <not set>                : None             : None
+region     : <not set>                : None             : None
+PS C:\Users\Nithin N> aws configure
+
+PS C:\Users\Nithin N> aws sts get-caller-identity
+{
+    "UserId": "AIDA4TCSU6MXHJC4VIKAJ",
+    "Account": "865609249582",
+    "Arn": "arn:aws:iam::865609249582:user/terraform-lab-user"
+}
+
+
+PS C:\> mkdir C:\Terraform-Labs
+PS C:\Terraform-Labs> Get-Location
+
+PS C:\Terraform-Labs> notepad provider.tf
+PS C:\Terraform-Labs> Get-ChildItem
+
+PS C:\Terraform-Labs> Get-Content .\provider.tf
+
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = "ap-southeast-2"
+}
+PS C:\Terraform-Labs> terraform init
+Initializing the backend...
+
+Initializing provider plugins...
+- Finding hashicorp/aws versions matching "~> 6.0"...
+- Installing hashicorp/aws v6.75.0...
+- Installed hashicorp/aws v6.75.0 (signed by HashiCorp)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+PS C:\Terraform-Labs> Get-ChildItem -Force
+
+
+PS C:\Terraform-Labs> terraform fmt
+
+PS C:\Terraform-Labs> notepad main.tf
+
+PS C:\Terraform-Labs> terraform fmt
+
+PS C:\Terraform-Labs> terraform validate
+Success! The configuration is valid.
+
+PS C:\Terraform-Labs> terraform plan
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+PS C:\Terraform-Labs> terraform apply
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+  Enter a value: yes
+
+aws_security_group.web_sg: Creating...
+aws_security_group.web_sg: Creation complete after 7s [id=sg-0a3c7269b55c5b81a]
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+PS C:\Terraform-Labs> aws ec2 describe-security-groups --group-ids sg-0a3c7269b55c5b81a --region ap-southeast-2
+
+
+PS C:\Terraform-Labs> terraform state list
+aws_security_group.web_sg
+
+
+
+PS C:\Terraform-Labs> notepad main.tf
+PS C:\Terraform-Labs> terraform plan
+aws_security_group.web_sg: Refreshing state... [id=sg-0a3c7269b55c5b81a]
+
+Plan: 1 to add, 0 to change, 1 to destroy.
+PS C:\Terraform-Labs> notepad .\main.tf
+PS C:\Terraform-Labs> terraform plan
+aws_security_group.web_sg: Refreshing state... [id=sg-0a3c7269b55c5b81a]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration and found no differences, so no changes are needed.
+PS C:\Terraform-Labs> notepad .\main.tf
+PS C:\Terraform-Labs> terraform plan
+aws_security_group.web_sg: Refreshing state... [id=sg-0a3c7269b55c5b81a]
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+PS C:\Terraform-Labs> terraform apply
+aws_security_group.web_sg: Refreshing state... [id=sg-0a3c7269b55c5b81a]
+Plan: 0 to add, 1 to change, 0 to destroy.
+  Enter a value: yes
+
+aws_security_group.web_sg: Modifying... [id=sg-0a3c7269b55c5b81a]
+aws_security_group.web_sg: Modifications complete after 2s [id=sg-0a3c7269b55c5b81a]
+
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+PS C:\Terraform-Labs>
+PS C:\Terraform-Labs> aws ec2 describe-security-groups --group-ids sg-0a3c7269b55c5b81a --query "SecurityGroups[0].Tags" --output table
+-------------------------------------
+|      DescribeSecurityGroups       |
++--------------+--------------------+
+|      Key     |       Value        |
++--------------+--------------------+
+|  Name        |  terraform-web-sg  |
+|  Environment |  Learning          |
++--------------+--------------------+
+
+PS C:\Terraform-Labs> terraform show
+
+
+PS C:\Terraform-Labs> terraform plan -destroy
+
+Plan: 0 to add, 0 to change, 1 to destroy.
+
+PS C:\Terraform-Labs> terraform destroy
+
+Plan: 0 to add, 0 to change, 1 to destroy.
+  Enter a value: yes
+
+aws_security_group.web_sg: Destroying... [id=sg-0a3c7269b55c5b81a]
+aws_security_group.web_sg: Destruction complete after 3s
+
+Destroy complete! Resources: 1 destroyed.
+PS C:\Terraform-Labs>
