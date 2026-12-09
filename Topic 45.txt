@@ -1,0 +1,26 @@
+What are Terraform variables
+Terraform variables allow us to pass values into Terraform configurations instead of directly writing fixed values inside the code.
+
+
+Term			Meaning
+variable		Declares a variable
+var				References a variable
+default			Provides a default value
+type			Defines the expected data type
+description		Explains the variable
+
+
+Method				Example								Priority
+Default value		default = "ap-southeast-2"			Lowest
+terraform.tfvars	aws_region = "ap-southeast-1"		Higher
+Command line		-var="aws_region=..."				Higher
+
+
+What is a dynamic block in Terraform
+A dynamic block generates repeated nested configuration blocks based on a collection, such as a list or map.
+
+Example: Instead of manually creating three ingress blocks for ports 80, 443 and 8080, Terraform generates them using for_each.
+
+Why do we use /32 in a CIDR block?
+
+/32 represents exactly one IPv4 address. It restricts inbound access to that specific IP address.
