@@ -9,8 +9,8 @@ ChatGPT
 4   	https://chatgpt.com/share/6b1319d8-8ab4-83ec-9efd-b737cd392837
 5   	https://chatgpt.com/share/6b131a01-2744-83ee-8de0-208046ef2a4f
 6   	https://chatgpt.com/share/6b131a1b-c3f4-83e8-97ee-8ba96a506e5b
-7		  https://chatgpt.com/share/6b106ae7-8804-83ec-815c-6f2b1b79ea96
-8 	  https://chatgpt.com/share/6b131a3d-7884-83e8-b5f9-e5719f1246a1
+7		https://chatgpt.com/share/6b106ae7-8804-83ec-815c-6f2b1b79ea96
+8 	  	https://chatgpt.com/share/6b131a3d-7884-83e8-b5f9-e5719f1246a1
 9   	https://chatgpt.com/share/6b11a848-ea04-83ee-93b5-447f2dc7f173
 10  	https://chatgpt.com/share/6b131a60-8d78-83e8-9fe3-0902001b8cab
 11  	https://chatgpt.com/share/6b131a76-0134-83e8-a047-03f149a3b5f7
@@ -20,8 +20,8 @@ ChatGPT
 15  	https://chatgpt.com/share/6b131abc-bb44-83ee-a96a-23c2078bed8c
 16  	https://chatgpt.com/share/6b19a391-70d4-83e8-9182-0558b3d77767
 17 		https://chatgpt.com/share/6b144a7b-67a4-83e8-9083-001c893716cf
-18    https://chatgpt.com/share/6b144a67-6334-83ec-a8b3-4267da5250be
-18(1) https://chatgpt.com/share/6b19a3b7-f958-83e8-98da-933f3d6d564d
+18      https://chatgpt.com/share/6b144a67-6334-83ec-a8b3-4267da5250be
+18(1)   https://chatgpt.com/share/6b19a3b7-f958-83e8-98da-933f3d6d564d
 19  	https://chatgpt.com/share/6b19a3c7-cd5c-83ec-89e8-d1774621c70f
 20  	https://chatgpt.com/share/6b19a3d3-dc7c-83ec-b708-49f5dc0cf29f
 21  	https://chatgpt.com/share/6b19a3e1-7c5c-83ec-9243-51fac0a017ff
@@ -35,6 +35,7 @@ ChatGPT
 29  	https://chatgpt.com/share/6b19a448-b26c-83e8-8fd2-456ff0f876f8
 30  	https://chatgpt.com/share/6b19a455-6d5c-83ee-8c1f-9a2e84c16da6
 31  	https://chatgpt.com/share/6b19a461-8248-83ee-8ba8-3a8a684de3c2
+
 
 ***************************************************************************
 
