@@ -1,0 +1,72 @@
+count	Create multiple resources
+
+What is the purpose of the Terraform count meta-argument
+It allows us to create multiple instances of the same resource using a single resource block.
+
+What is count.index
+count.index is a special Terraform value that identifies each resource instance created using count.
+
+What is for_each
+Terraform for_each allows you to create multiple resources using a collection of values, such as a map or set.
+
+each.key: The current key or set element.
+each.value: The value associated with the current key (particularly useful with maps).
+
+
+What is the difference between count and for_each?
+- count identifies resources using numerical indexes.
+- for_each identifies resources using unique keys.
+- count is useful for multiple similar resources.
+- for_each is useful when resources have meaningful names or different configurations.
+
+
+"count is used when we want to create multiple similar resources based on a numeric value. for_each is used when we want to create multiple resources based on unique keys from a map or set. count uses an index, whereas for_each uses a key."
+
+Terraform Outputs
+Outputs help us display useful information after Terraform creates infrastructure.
+
+"Terraform outputs are used to display important information about created infrastructure, such as EC2 public IP addresses, Security Group IDs and VPC IDs. They help us retrieve and share resource information after deployment."
+
+Terraform Locals
+Locals help us define reusable values inside Terraform configuration.
+
+"Terraform variables are used to accept input values and make configurations flexible. Locals are used to define reusable values or expressions within Terraform configuration, helping avoid repetition and making the code easier to maintain."
+
+Terraform Data Sources
+Data sources allow Terraform to retrieve information about existing infrastructure without creating that infrastructure.
+
+What is a Data Source
+A data source allows Terraform to read information about existing resources in AWS without creating or modifying them.
+
+Terraform Modules
+A Terraform Module is a collection of Terraform configuration files (.tf) grouped together to create and manage related infrastructure resources. It helps us reuse Terraform code, avoid duplication, and organize infrastructure efficiently.
+
+"The root module is the main Terraform configuration directory where we execute Terraform commands. A child module is a reusable collection of Terraform configuration files that the root module calls to create and manage infrastructure."
+
+"If my company has 10 applications requiring the same Security Group configuration, I would create a reusable Terraform module containing the Security Group resource, variables and outputs. Then I would call that module for each application with different input values. This reduces code duplication, saves time and makes infrastructure easier to maintain."
+
+Terraform State
+Terraform State is a file that stores information about the infrastructure managed by Terraform. It helps Terraform understand which resources it has created and their current details.
+
+- terraform plan — previews what Terraform will create.
+- terraform apply — creates the resource and records it in the state file.
+- terraform state list — lists resources Terraform currently tracks.
+
+File						Purpose
+terraform.tfstate			Current infrastructure tracking information
+terraform.tfstate.backup	Previous local state backup
+.terraform.lock.hcl			Records provider versions
+.terraform/					Provider and module-related files
+
+Terraform State vs Configuration vs Infrastructure
+1. Configuration: What you want to create — your .tf files.
+2. Infrastructure: What actually exists in AWS.
+3. State: Terraform's record connecting your configuration to the real infrastructure.
+
+Terraform configuration defines the desired infrastructure using .tf files. Terraform state stores information about the infrastructure Terraform manages, including resource identifiers and attributes. Terraform uses both to calculate infrastructure changes.
+
+configuration drift.
+Terraform can detect many such differences during terraform plan and propose corrective changes.
+
+What is Terraform Drift
+Terraform drift occurs when actual infrastructure changes outside Terraform, causing it to differ from the desired configuration. Terraform can detect these differences during planning and propose corrective actions.
