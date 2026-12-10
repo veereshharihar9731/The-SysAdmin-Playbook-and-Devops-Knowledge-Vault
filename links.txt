@@ -35,6 +35,10 @@ ChatGPT
 29  	https://chatgpt.com/share/6b19a448-b26c-83e8-8fd2-456ff0f876f8
 30  	https://chatgpt.com/share/6b19a455-6d5c-83ee-8c1f-9a2e84c16da6
 31  	https://chatgpt.com/share/6b19a461-8248-83ee-8ba8-3a8a684de3c2
+32    https://chatgpt.com/share/6b1aeade-c180-83ec-b374-c89f3b13906a
+33    https://chatgpt.com/share/6b1aeaee-d62c-83ec-9165-67ede86f2b3d
+34
+35
 
 
 ***************************************************************************
