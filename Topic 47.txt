@@ -1,0 +1,100 @@
+Terraform State Commands
+Terraform provides commands to inspect and manage its state file.
+
+
+Command							Purpose
+terraform state list			Lists resources tracked in state.
+terraform state show			Displays details of a tracked resource.
+terraform state mv				Changes a resource's address in state.
+terraform state rm				Removes a resource from state tracking.
+terraform state pull			Retrieves the current state.
+terraform state push			Writes a local state to the configured backend.
+
+
+What is the difference between terraform state list and terraform state show?
+- state list displays resource addresses.
+- state show displays detailed information about one tracked resource.
+
+terraform state mv
+Purpose: Changes the address of a resource in Terraform state without destroying or recreating the actual AWS resource.
+
+terraform state rm
+Purpose: Removes a resource from Terraform state tracking without deleting the actual AWS resource.
+
+Does terraform state rm delete the actual AWS resource?
+Answer: No. It only removes the resource from Terraform state. The actual infrastructure remains in AWS, but Terraform no longer tracks it through that state.
+
+terraform state pull
+Purpose: Retrieves the current Terraform state and displays it in JSON format.
+
+terraform state push
+Purpose: Uploads a local state file to the configured backend.
+
+Command			Direction				Purpose
+state pull		Backend → Terminal		Read state
+state push		Local file → Backend	Write state
+
+What is Local State?
+Local State means storing Terraform's state file in a Local Computer.
+
+What is Remote State?
+Remote State means storing Terraform's state file in a centralized location instead of keeping it only on your local computer.
+
+Advantages of using S3 bucket as Terraform state
+1. Centralized storage: State is stored in one shared location.
+2. Durability: S3 is designed for highly durable object storage.
+3. Versioning: Previous state object versions can be retained and recovered.
+4. Access control: IAM policies and bucket policies control access.
+5. Encryption: State can be encrypted at rest.
+
+Feature				Local State			Remote State
+Storage	Local 		computer			Centralized backend
+Team collaboration	Difficult			Easier
+Backup				Manual				Can use S3 versioning
+Access control		File permissions	IAM and bucket policies
+Team workflow		Less suitable		Better suited
+
+What is Terraform Remote State
+Terraform Remote State stores state information in a centralized backend, such as Amazon S3, allowing multiple team members or automation systems to access the same state.
+
+Why do companies use S3 for Terraform state
+To centralize state storage, support collaboration, enable versioning, and control access securely.
+
+Is S3 state locking automatic
+Not by default. Modern Terraform supports S3 native state locking using use_lockfile = true, which we'll configure in our practical.
+
+
+What is Terraform State Locking
+Answer: State locking prevents multiple Terraform operations from modifying the same state simultaneously. It helps avoid conflicting updates and state corruption.
+
+What is a Terraform Workspace
+A Terraform workspace allows you to manage multiple separate state files using the same Terraform configuration.
+
+
+Command								Purpose
+terraform workspace list			Lists available workspaces
+terraform workspace show			Shows current workspace
+terraform workspace new dev			Creates a workspace
+terraform workspace select dev		Switches workspace
+terraform workspace delete dev		Deletes a workspace
+
+
+What is a Terraform Workspace
+A Terraform Workspace allows us to manage multiple separate state files using the same Terraform configuration. For example, we can use Development, Testing and Production workspaces to maintain separate infrastructure states.
+
+
+What is the difference between Terraform Modules and Workspaces?
+- Modules: Reusable Terraform configuration. Example: Create one Security Group module and reuse it for 10 applications.
+- Workspaces: Separate Terraform state instances using the same configuration. Example: Development, Testing and Production.
+
+What is Terraform Import
+Terraform Import is used to bring an existing infrastructure resource under Terraform state management without recreating it.
+
+Does Terraform Import automatically generate a .tf configuration file
+No. We must write the resource configuration ourselves. Import connects the existing resource to Terraform state.
+
+What happens if configuration doesn't match the imported resource
+Terraform plan identifies differences and proposes changes to make the real infrastructure match the configuration.
+
+What does No changes mean
+The Terraform configuration, Terraform state and actual infrastructure are consistent.
